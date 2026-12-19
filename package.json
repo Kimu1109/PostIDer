@@ -1,0 +1,22 @@
+{
+  "name": "kotaepost",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "web"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev:web": "vite web",
+    "build:web": "vite build web"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "fake-indexeddb": "^6.2.9",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
+  }
+}

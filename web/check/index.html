@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>コタエポスト ブラウザ機能チェック</title>
+    <link rel="stylesheet" href="./check.css" />
+  </head>
+  <body>
+    <main>
+      <h1>ブラウザ機能チェック</h1>
+      <p>
+        このページは、コタエポストに必要な暗号機能がこのブラウザで使えるかを確かめます。
+        通信は一切しません。結果はこの端末の中だけで計算されます。
+      </p>
+
+      <section>
+        <h2>1. 機能テスト</h2>
+        <button id="run" type="button">チェックを実行</button>
+        <ul id="results" aria-live="polite"></ul>
+      </section>
+
+      <section>
+        <h2>2. 鍵が残るかのテスト</h2>
+        <p>
+          テスト用の鍵と暗号文をこのブラウザに保存します。保存したあと、<strong>タブを閉じる</strong>、
+          <strong>ブラウザを再起動する</strong>、<strong>Chromebookを再起動する</strong>などをしてから
+          このページを開き直し、「保存した鍵で復号」を押してください。
+        </p>
+        <div class="row">
+          <button id="save" type="button">テスト用の鍵を保存</button>
+          <button id="load" type="button">保存した鍵で復号</button>
+          <button id="clear" type="button" class="secondary">テストデータを消す</button>
+        </div>
+        <p id="persist-status" aria-live="polite"></p>
+      </section>
+
+      <section>
+        <h2>環境</h2>
+        <pre id="env"></pre>
+      </section>
+    </main>
+    <script type="module" src="./check.ts"></script>
+  </body>
+</html>
