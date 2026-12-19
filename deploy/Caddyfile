@@ -1,0 +1,39 @@
+# コタエポスト用 Caddy 設定（設計書 11章）
+# /etc/caddy/Caddyfile に置く。KOTAEPOST_DOMAIN は /etc/default/caddy 等で設定するか、install.sh が書き換える。
+#
+# - HTTPS 証明書は Caddy が Let's Encrypt から自動取得し、HTTP は HTTPS へ転送する
+# - アクセスログは出力しない（log ディレクティブを書かない限り Caddy は記録しない）
+# - API は Node のサーバー（127.0.0.1:8787）へ転送し、それ以外は静的ファイルを配信する
+
+{$KOTAEPOST_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+		Cross-Origin-Opener-Policy "same-origin"
+		Cross-Origin-Resource-Policy "same-origin"
+		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8787 {
+			# 本文や接続元をログに残さない（Caddy はアクセスログ無効）
+			header_up -Cookie
+		}
+	}
+
+	handle {
+		root * /opt/kotaepost/dist/web
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@pages not path /assets/*
+		header @pages Cache-Control "no-cache"
+		try_files {path} {path}/index.html
+		file_server
+	}
+}

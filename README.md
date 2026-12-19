@@ -34,6 +34,10 @@ npm run build:web  # dist/web に出力
 
 正規化ルールの詳細は `shared/src/protocol.ts` 冒頭のコメントにある。変更する場合は `PROTOCOL_VERSION` を上げる。
 
+## Raspberry Pi への公開
+
+[docs/deploy.md](docs/deploy.md) を参照。`deploy/install.sh` で Node.js・Caddy・systemd の設定までまとめて行う。
+
 ## Chromebook 確認ページ
 
 `/check/` を学校の Chromebook で開き、「チェックを実行」ですべて ✓ になることを確認する。続けて「テスト用の鍵を保存」→ ブラウザや Chromebook を再起動 →「保存した鍵で復号」で、再起動後も鍵が残ることを確認する。HTTPS で配信する必要がある。

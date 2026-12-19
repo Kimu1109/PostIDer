@@ -1,0 +1,48 @@
+[Unit]
+Description=Kotaepost encrypted answer relay
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kotaepost
+Group=kotaepost
+WorkingDirectory=/opt/kotaepost
+Environment=NODE_ENV=production
+Environment=KOTAEPOST_HOST=127.0.0.1
+Environment=KOTAEPOST_PORT=8787
+Environment=KOTAEPOST_DB=/var/lib/kotaepost/kotaepost.sqlite
+Environment=KOTAEPOST_TRUST_PROXY=1
+# 追加の設定は /etc/kotaepost.env に書く（例: KOTAEPOST_RETENTION_DAYS=7）
+EnvironmentFile=-/etc/kotaepost.env
+ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning server/src/main.ts
+Restart=on-failure
+RestartSec=3
+
+StateDirectory=kotaepost
+StateDirectoryMode=0700
+UMask=0077
+
+# 権限を絞る
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+ReadWritePaths=/var/lib/kotaepost
+
+[Install]
+WantedBy=multi-user.target
