@@ -9,7 +9,7 @@
 | ディレクトリ | 内容 |
 |---|---|
 | `shared/` | 暗号プロトコル（Web Crypto API）、ID・フィンガープリント、IndexedDB の鍵保管 |
-| `web/` | ブラウザ向けページ（現在は Chromebook 確認ページのみ） |
+| `web/` | ブラウザ向けの画面（問題作成・回答・受信箱・返答の確認）と Chromebook 確認ページ `/check/` |
 | `server/` | 暗号文を中継する API サーバー（Node.js 22.18 以上、SQLite は標準の `node:sqlite`） |
 
 ## 開発
@@ -19,7 +19,7 @@ npm install
 npm test           # 暗号ライブラリの単体テスト
 npm run typecheck
 npm run dev:server # API を http://127.0.0.1:8787 で起動（data/dev.sqlite）
-npm run dev:web    # http://localhost:5173/check/（/api はサーバーへ転送）
+npm run dev:web    # http://localhost:5173/ と /check/（/api はサーバーへ転送）
 npm run build:web  # dist/web に出力
 ```
 

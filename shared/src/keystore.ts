@@ -2,7 +2,7 @@
 import type { Bytes } from "./encoding.ts";
 // 秘密鍵はエクスポート不可の CryptoKey のまま IndexedDB に保存する。サーバーへは送らない。
 
-import type { QuestionKeys } from "./protocol.ts";
+import type { Envelope, QuestionKeys } from "./protocol.ts";
 
 const DB_NAME = "kotaepost";
 const DB_VERSION = 1;
@@ -26,6 +26,10 @@ export interface StoredAnswer {
   questionerSignPublicRaw: Bytes;
   fingerprint: string;
   createdAt: number;
+  /** 送信がまだ完了していない暗号化済み回答。送信できたら消す。 */
+  pendingEnvelope?: Envelope;
+  /** 回答者が自分用に控える回答内容のメモ。サーバーには送らない。 */
+  memo?: string;
 }
 
 type StoreName = "questions" | "answers";
@@ -83,6 +87,10 @@ export class KeyStore {
 
   putAnswer(a: StoredAnswer) {
     return this.run("answers", "readwrite", (s) => s.add(a)).then(() => undefined);
+  }
+  /** 既存の回答レコードを更新する（送信完了の記録など） */
+  updateAnswer(a: StoredAnswer) {
+    return this.run("answers", "readwrite", (s) => s.put(a)).then(() => undefined);
   }
   getAnswer(rid: string) {
     return this.run<StoredAnswer | undefined>("answers", "readonly", (s) => s.get(rid));

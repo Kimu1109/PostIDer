@@ -9,7 +9,10 @@ export default defineConfig({
     emptyOutDir: true,
     modulePreload: { polyfill: false },
     rollupOptions: {
-      input: { check: resolve(__dirname, "check/index.html") },
+      input: {
+        main: resolve(__dirname, "index.html"),
+        check: resolve(__dirname, "check/index.html"),
+      },
     },
   },
 });
