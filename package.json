@@ -4,13 +4,16 @@
   "type": "module",
   "workspaces": [
     "shared",
-    "web"
+    "web",
+    "server"
   ],
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "dev:web": "vite web",
-    "build:web": "vite build web"
+    "build:web": "vite build web",
+    "start:server": "npm run start -w @kotaepost/server",
+    "dev:server": "KOTAEPOST_DB=./data/dev.sqlite node --disable-warning=ExperimentalWarning --watch server/src/main.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
@@ -18,5 +21,8 @@
     "typescript": "^5.9.3",
     "vite": "^6.4.6",
     "vitest": "^3.2.7"
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }

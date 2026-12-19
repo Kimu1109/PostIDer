@@ -42,22 +42,23 @@ const ECDSA_SIGN = { name: "ECDSA", hash: "SHA-256" } as const;
 export const FINGERPRINT_BITS = 100;
 /** QID は公開ID。短く手書きしやすいことを優先する（衝突はサーバーで再生成）。 */
 export const QID_LENGTH = 8;
-/** RID は回答者が控えるID。推測されにくいよう 80bit にする。 */
-export const RID_LENGTH = 16;
+/** RID は回答者が控えるID。手書きしやすいよう QID と同じ8文字（40bit）。衝突時はサーバーが 409 を返すので作り直す。 */
+export const RID_LENGTH = 8;
 
 export type MessageType = "answer" | "reply";
 
+export type ProtocolErrorCode =
+  | "decrypt_failed"
+  | "signature_invalid"
+  | "malformed"
+  | "version_unsupported"
+  | "fingerprint_mismatch";
+
 export class ProtocolError extends Error {
-  constructor(
-    public readonly code:
-      | "decrypt_failed"
-      | "signature_invalid"
-      | "malformed"
-      | "version_unsupported"
-      | "fingerprint_mismatch",
-    message: string,
-  ) {
+  readonly code: ProtocolErrorCode;
+  constructor(code: ProtocolErrorCode, message: string) {
     super(message);
+    this.code = code;
     this.name = "ProtocolError";
   }
 }
@@ -338,17 +339,65 @@ export async function decryptReply(env: Envelope, i: DecryptReplyInput): Promise
   if (fp !== i.fingerprint) throw new ProtocolError("fingerprint_mismatch", "設問者の鍵が掲示と一致しません");
 
   const myRaw = await exportPublicKey(i.answerKeys.publicKey);
+  const ok = await verifyReplySignature(env, {
+    qid: i.expectedQid,
+    rid: i.expectedRid,
+    questionerEcdhPublicRaw: i.questionerEcdhPublicRaw,
+    questionerSignPublicRaw: i.questionerSignPublicRaw,
+    respondentPublicRaw: myRaw,
+  });
+  if (!ok) throw new ProtocolError("signature_invalid", "正規の設問者からの返答ではありません");
   const aad = await buildAad("reply", i.expectedQid, i.expectedRid, i.questionerEcdhPublicRaw, myRaw);
   const salt = decodeField(env, "salt");
   const iv = decodeField(env, "iv");
   const ct = decodeField(env, "ct");
-  const verifyKey = await importVerifyKey(i.questionerSignPublicRaw);
-  const ok = await subtle().verify(ECDSA_SIGN, verifyKey, decodeField(env, "sig"), replySignedData(aad, salt, iv, ct));
-  if (!ok) throw new ProtocolError("signature_invalid", "正規の設問者からの返答ではありません");
 
   const sender = await importEcdhPublicKey(i.questionerEcdhPublicRaw);
   const key = await deriveAesKey(i.answerKeys.privateKey, sender, salt, aad);
   const pt = parseJson<ReplyPlaintext>(await open(key, iv, aad, ct));
   if (typeof pt.message !== "string") throw new ProtocolError("malformed", "復号した内容の形式が不正です");
   return pt;
+}
+
+export interface VerifyReplyContext {
+  qid: string;
+  rid: string;
+  questionerEcdhPublicRaw: Bytes;
+  questionerSignPublicRaw: Bytes;
+  respondentPublicRaw: Bytes;
+}
+
+/**
+ * 返答の署名だけを検証する（復号はしない）。
+ * 回答者のほか、サーバーも偽の返答を受け付けないためにこれを使う。
+ */
+export async function verifyReplySignature(env: Envelope, c: VerifyReplyContext): Promise<boolean> {
+  checkEnvelope(env, "reply");
+  const aad = await buildAad("reply", c.qid, c.rid, c.questionerEcdhPublicRaw, c.respondentPublicRaw);
+  const verifyKey = await importVerifyKey(c.questionerSignPublicRaw);
+  const data = replySignedData(aad, decodeField(env, "salt"), decodeField(env, "iv"), decodeField(env, "ct"));
+  return subtle().verify(ECDSA_SIGN, verifyKey, decodeField(env, "sig"), data);
+}
+
+/** サーバー受信時の形式チェック。暗号文の中身は検証できないので、型・長さ・IDの形式だけを見る。 */
+export function validateEnvelopeShape(
+  env: unknown,
+  type: MessageType,
+  limits: { maxCiphertextBytes: number },
+): Envelope {
+  if (typeof env !== "object" || env === null || Array.isArray(env))
+    throw new ProtocolError("malformed", "JSON オブジェクトではありません");
+  const e = env as Record<string, unknown>;
+  const allowed = type === "answer" ? ["v", "type", "qid", "rid", "epk", "salt", "iv", "ct"] : ["v", "type", "qid", "rid", "salt", "iv", "ct", "sig"];
+  for (const k of Object.keys(e)) if (!allowed.includes(k)) throw new ProtocolError("malformed", `不明な項目 ${k}`);
+  for (const k of allowed) if (typeof e[k] !== (k === "v" ? "number" : "string")) throw new ProtocolError("malformed", `${k} がありません`);
+  const out = e as unknown as Envelope;
+  checkEnvelope(out, type);
+  const len = (f: "epk" | "salt" | "iv" | "ct" | "sig") => decodeField(out, f).length;
+  if (len("salt") !== 32 || len("iv") !== 12) throw new ProtocolError("malformed", "salt または iv の長さが不正です");
+  const ct = len("ct");
+  if (ct < 16 || ct > limits.maxCiphertextBytes) throw new ProtocolError("malformed", "暗号文の長さが不正です");
+  if (type === "answer") assertRawPoint(decodeField(out, "epk"));
+  if (type === "reply" && len("sig") !== 64) throw new ProtocolError("malformed", "署名の長さが不正です");
+  return out;
 }

@@ -46,13 +46,13 @@ describe("ID とフィンガープリント", () => {
   it("QID と RID は Crockford Base32 の決まった長さ", () => {
     for (let i = 0; i < 50; i++) {
       expect(newQid()).toMatch(/^[0-9A-HJKMNP-TV-Z]{8}$/);
-      expect(newRid()).toMatch(/^[0-9A-HJKMNP-TV-Z]{16}$/);
+      expect(newRid()).toMatch(/^[0-9A-HJKMNP-TV-Z]{8}$/);
     }
   });
 
   it("手入力の揺れを正規化する", () => {
     expect(normalizeId("abcd-efgo", QID_LENGTH)).toBe("ABCDEFG0");
-    expect(normalizeId("1234 5678 9abc defi", RID_LENGTH)).toBe("123456789ABCDEF1");
+    expect(normalizeId("1234 abci", RID_LENGTH)).toBe("1234ABC1");
     expect(normalizeId("ABC", QID_LENGTH)).toBeNull();
     expect(normalizeId("ABCDEFGU", QID_LENGTH)).toBeNull();
   });

@@ -9,7 +9,8 @@
     "isolatedModules": true,
     "skipLibCheck": true,
     "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
     "types": ["node"]
   },
-  "include": ["shared", "web", "vitest.config.ts"]
+  "include": ["shared", "web", "server", "vitest.config.ts"]
 }

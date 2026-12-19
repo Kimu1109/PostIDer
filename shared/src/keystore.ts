@@ -31,7 +31,10 @@ export interface StoredAnswer {
 type StoreName = "questions" | "answers";
 
 export class KeyStore {
-  private constructor(private readonly db: IDBDatabase) {}
+  private readonly db: IDBDatabase;
+  private constructor(db: IDBDatabase) {
+    this.db = db;
+  }
 
   static open(name = DB_NAME, factory: IDBFactory = globalThis.indexedDB): Promise<KeyStore> {
     return new Promise((resolve, reject) => {
