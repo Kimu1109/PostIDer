@@ -57,11 +57,11 @@ describe("ID とフィンガープリント", () => {
     expect(normalizeId("ABCDEFGU", QID_LENGTH)).toBeNull();
   });
 
-  it("フィンガープリントは100bit（20文字）で、鍵が違えば変わる", async () => {
+  it("フィンガープリントは50bit（10文字）で、鍵が違えば変わる", async () => {
     const s1 = await setup();
     const s2 = await setup();
-    expect(s1.fp).toHaveLength(20);
-    expect(formatFingerprint(s1.fp)).toMatch(/^[0-9A-Z]{5}-[0-9A-Z]{5}-[0-9A-Z]{5}-[0-9A-Z]{5}$/);
+    expect(s1.fp).toHaveLength(10);
+    expect(formatFingerprint(s1.fp)).toMatch(/^[0-9A-Z]{5}-[0-9A-Z]{5}$/);
     expect(s1.fp).not.toBe(s2.fp);
     // ECDH 鍵だけ、署名鍵だけを差し替えても変わる
     expect(await fingerprintRaw(s2.qEcdh, s1.qSign)).not.toBe(s1.fp);
@@ -74,7 +74,7 @@ describe("ID とフィンガープリント", () => {
     expect(fingerprintMatches(posted, fp)).toBe(true);
     const wrong = (fp[0] === "A" ? "B" : "A") + fp.slice(1);
     expect(fingerprintMatches(wrong, fp)).toBe(false);
-    expect(fingerprintMatches(fp.slice(0, 19), fp)).toBe(false);
+    expect(fingerprintMatches(fp.slice(0, 9), fp)).toBe(false);
   });
 });
 

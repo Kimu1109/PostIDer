@@ -97,8 +97,8 @@ async function fingerprintStep(container: HTMLElement, info: QuestionInfo): Prom
     autocomplete: "off",
     autocapitalize: "characters",
     spellcheck: false,
-    maxlength: 30,
-    placeholder: "XXXXX-XXXXX-XXXXX-XXXXX",
+    maxlength: 16,
+    placeholder: "XXXXX-XXXXX",
   });
   const status = h("div", { "aria-live": "polite" });
   const btn = h("button", { type: "submit", class: "primary" }, "照合する");

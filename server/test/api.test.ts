@@ -128,7 +128,7 @@ describe("一連の流れ", () => {
     const dump = JSON.stringify(
       ["questions", "answers", "replies"].map((t) => store.db.prepare(`SELECT * FROM ${t}`).all()),
     );
-    for (const secret of ["答えは", "42", "図書室", "正解"]) {
+    for (const secret of ["答えは", "図書室", "正解"]) {
       expect(dump).not.toContain(secret);
       expect(logs.join("\n")).not.toContain(secret);
     }

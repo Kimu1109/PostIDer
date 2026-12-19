@@ -13,8 +13,8 @@
 //   - AAD = lengthPrefixed([ "kotaepost/v1", type, qid, rid, 送信側鍵ID, 受信側鍵ID ])。
 //   - HKDF info = lengthPrefixed([ "kotaepost/v1/aes-gcm-key" ]) || AAD。
 //   - 返答の署名対象 = lengthPrefixed([ "kotaepost/v1/reply-signature", AAD, salt, iv, ciphertext ])。
-//   - フィンガープリント = SHA-256(lengthPrefixed([ "kotaepost/v1/fingerprint", ECDH公開鍵, ECDSA公開鍵 ])) の先頭100bit を
-//     Crockford Base32 で20文字にし、5文字ずつ区切る。
+//   - フィンガープリント = SHA-256(lengthPrefixed([ "kotaepost/v1/fingerprint", ECDH公開鍵, ECDSA公開鍵 ])) の先頭50bit を
+//     Crockford Base32 で10文字にし、5文字ずつ区切る。
 
 import {
   type Bytes,
@@ -38,8 +38,8 @@ const ECDH = { name: "ECDH", namedCurve: "P-256" } as const;
 const ECDSA = { name: "ECDSA", namedCurve: "P-256" } as const;
 const ECDSA_SIGN = { name: "ECDSA", hash: "SHA-256" } as const;
 
-/** フィンガープリントのビット数。設計書の「最低80bit」を満たしつつ手書きできる長さにする。 */
-export const FINGERPRINT_BITS = 100;
+/** フィンガープリントのビット数。短期・小規模の運用を前提に、手書きしやすい10文字（50bit）にする（キムさんの判断）。 */
+export const FINGERPRINT_BITS = 50;
 /** QID は公開ID。短く手書きしやすいことを優先する（衝突はサーバーで再生成）。 */
 export const QID_LENGTH = 8;
 /** RID は回答者が控えるID。手書きしやすいよう QID と同じ8文字（40bit）。衝突時はサーバーが 409 を返すので作り直す。 */
@@ -112,7 +112,7 @@ export const keyId = sha256;
 
 // ---------------------------------------------------------------- フィンガープリント・ID
 
-/** 区切りなしの20文字。比較にはこちらを使う。 */
+/** 区切りなしの10文字。比較にはこちらを使う。 */
 export async function fingerprintRaw(ecdhPublicRaw: Bytes, signPublicRaw: Bytes): Promise<string> {
   assertRawPoint(ecdhPublicRaw);
   assertRawPoint(signPublicRaw);

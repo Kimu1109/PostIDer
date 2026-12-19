@@ -120,7 +120,7 @@ function result(qid: string, fp: string, expiresAt: number, deleteAt: number) {
     h(
       "p",
       { class: "hint" },
-      "あわせて問題文・回答の形式・このサイトの案内も書いてください。氏名や連絡先は書かないでください。",
+      "あわせて問題文と回答の形式も書いてください。氏名や連絡先は書かないでください。",
     ),
     notice(
       "warn",
